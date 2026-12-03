@@ -1,10 +1,10 @@
-// Configuracion principal de la aplicacion Express: middlewares globales,
-// montaje de rutas y manejo de errores. No inicia el servidor (ver src/index.js).
+// Configuracion principal de la aplicacion Express.
 const express = require('express');
 const cors = require('cors');
 const environment = require('./environment');
 const rutas = require('../routes');
 const errorHandler = require('../middleware/errorHandler');
+const autenticar = require('../middleware/autenticacion');
 
 const app = express();
 
@@ -19,17 +19,22 @@ app.use(
 
 app.use(express.json());
 
-// Ruta de verificacion rapida
+// Ruta publica para verificar el funcionamiento del servicio
 app.get('/', (req, res) => {
-  res.json({ mensaje: 'Servicio de gestion de personal funcionando correctamente' });
+  res.json({
+    mensaje: 'Servicio de gestion de personal funcionando correctamente'
+  });
 });
 
-app.use('/api', rutas);
+// Protege todas las rutas de gestion mediante JWT
+app.use('/api', autenticar, rutas);
 
+// Manejo de rutas inexistentes
 app.use((req, res) => {
   res.status(404).json({ error: 'Recurso no encontrado' });
 });
 
+// Manejo centralizado de errores
 app.use(errorHandler);
 
 module.exports = app;
