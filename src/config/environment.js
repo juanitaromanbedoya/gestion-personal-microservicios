@@ -13,6 +13,12 @@ const environment = {
     secret: process.env.JWT_SECRET,
     expiresIn: process.env.JWT_EXPIRES_IN || '2h'
   },
+    emailjs: {
+    serviceId: process.env.EMAILJS_SERVICE_ID,
+    templateId: process.env.EMAILJS_TEMPLATE_ID,
+    publicKey: process.env.EMAILJS_PUBLIC_KEY,
+    privateKey: process.env.EMAILJS_PRIVATE_KEY
+  },
   cors: {
     origin: (process.env.CORS_ORIGIN || 'http://localhost:8000,http://127.0.0.1:8000')
       .split(',')
