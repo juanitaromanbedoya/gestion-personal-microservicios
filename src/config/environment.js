@@ -19,6 +19,14 @@ const environment = {
     publicKey: process.env.EMAILJS_PUBLIC_KEY,
     privateKey: process.env.EMAILJS_PRIVATE_KEY
   },
+    google: {
+    clientId: process.env.GOOGLE_CLIENT_ID,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET
+  },
+  oauth: {
+    serviceUrl: process.env.SERVICE_URL,
+    appRedirectUrl: process.env.APP_REDIRECT_URL
+  },
   cors: {
     origin: (process.env.CORS_ORIGIN || 'http://localhost:8000,http://127.0.0.1:8000')
       .split(',')
