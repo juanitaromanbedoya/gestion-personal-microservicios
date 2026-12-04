@@ -4,7 +4,7 @@
 // se ejecutan con parametros enlazados ($1, $2...), nunca concatenando valores.
 const { sql } = require('../config/database');
 const Usuario = require('../models/Usuario');
-const { crearError, registrarError } = require('../utils/helpers');
+const { crearError, idDeReferencia, registrarError } = require('../utils/helpers');
 
 const SQL = Object.freeze({
   listarActivos: 'SELECT * FROM personal_management.usuario WHERE estado = 1 ORDER BY id DESC',
@@ -38,6 +38,25 @@ class UsuarioService {
       return filas.map(fila => this.#mapearFila(fila));
     } catch (error) {
       registrarError('UsuarioService.listar', error);
+      throw error;
+    }
+  }
+
+    // Todas las personas activas con sus telefonos y perfiles sociales (para el reporte).
+  // Son 3 consultas en total, sin importar cuantas personas haya.
+  async listarCompleto() {
+    try {
+      const usuarios = await this.listar();
+      const telefonos = await this.#telefonoService.listar();
+      const perfiles = await this.#perfilSocialService.listar();
+
+      const porId = new Map(usuarios.map(usuario => [usuario.id, usuario]));
+      telefonos.forEach(telefono => porId.get(idDeReferencia(telefono.usuario))?.agregarTelefono(telefono));
+      perfiles.forEach(perfil => porId.get(idDeReferencia(perfil.usuario))?.agregarPerfilSocial(perfil));
+
+      return usuarios;
+    } catch (error) {
+      registrarError('UsuarioService.listarCompleto', error);
       throw error;
     }
   }

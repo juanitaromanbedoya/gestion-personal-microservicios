@@ -57,4 +57,14 @@ async function eliminar(req, res, next) {
   }
 }
 
-module.exports = { listar, obtener, crear, actualizar, eliminar };
+// GET /api/usuarios/completo -> personas activas con telefonos y perfiles (para el reporte)
+async function listarCompleto(req, res, next) {
+  try {
+    const usuarios = await usuarioService.listarCompleto();
+    res.status(200).json(usuarios.map(u => u.toJSON()));
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { listar, listarCompleto, obtener, crear, actualizar, eliminar };
