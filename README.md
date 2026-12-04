@@ -31,6 +31,12 @@ La rama `main` solo contiene documentación: este README, los scripts SQL, la co
 
 > **Plan gratuito de Render:** un servicio se suspende tras 15 minutos sin tráfico y tarda cerca de un minuto en volver. La primera petición después de una pausa puede demorar (en el reporte, que usa los tres servicios, hasta unos 30 segundos o más). Conviene abrir la dirección de cada servicio antes de probar.
 
+## Front (React Native)
+
+La app móvil que consume este backend está en la rama `front-app` de este mismo repositorio (Expo + Expo Router). Sus instrucciones de instalación y uso están en el README de esa rama.
+
+Las ramas del backend (`main`, `srv-autenticacion`, `srv-gestion` y `srv-reportes`) quedaron congeladas el 4 de diciembre de 2026 y están marcadas con la etiqueta `entrega-backend-2026-12-04`.
+
 ## Estructura de cada servicio
 
 Cada servicio se organiza por capas: rutas → middleware → controladores → services → modelos (y repositorios).
