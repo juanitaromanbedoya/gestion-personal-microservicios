@@ -3,12 +3,12 @@ const express = require('express');
 const router = express.Router();
 const perfilSocialController = require('../controllers/perfilSocialController');
 const { validarCon } = require('../middleware/validateInput');
-const { validarPerfilSocial } = require('../utils/validators');
+const { validarPerfilSocial, validarActualizacionPerfil } = require('../utils/validators');
 
 router.get('/', perfilSocialController.listar);
 router.get('/usuario/:usuarioId', perfilSocialController.listarPorUsuario);
 router.post('/', validarCon(validarPerfilSocial), perfilSocialController.crear);
-router.put('/:redSocialId/:usuarioId', perfilSocialController.actualizar);
+router.put('/:redSocialId/:usuarioId', validarCon(validarActualizacionPerfil), perfilSocialController.actualizar);
 router.delete('/:redSocialId/:usuarioId', perfilSocialController.eliminar);
 
 module.exports = router;
