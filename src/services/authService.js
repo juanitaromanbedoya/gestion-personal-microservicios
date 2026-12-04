@@ -117,6 +117,19 @@ class AuthService {
       throw error;
     }
   }
+    // Datos de la cuenta del token, sin contrasena ni informacion sensible
+  async obtenerPerfil(cuentaId) {
+    try {
+      const fila = await this.#cuentas.buscarPorId(cuentaId);
+      if (!fila) {
+        throw crearError('Cuenta no encontrada', 404);
+      }
+      return Cuenta.desdeFila(fila);
+    } catch (error) {
+      registrarError('AuthService.obtenerPerfil', error);
+      throw error;
+    }
+  }
 
   // Genera un codigo nuevo, guarda solo su hash y avisa a los observadores.
   // Si el correo falla, la cuenta queda creada y se puede pedir el reenvio.

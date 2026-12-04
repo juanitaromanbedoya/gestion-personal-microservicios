@@ -52,4 +52,14 @@ async function login(req, res, next) {
   }
 }
 
-module.exports = { registrar, verificar, reenviar, login };
+// GET /api/auth/perfil -> datos de la cuenta que inicio sesion (requiere token)
+async function perfil(req, res, next) {
+  try {
+    const cuenta = await authService.obtenerPerfil(Number(req.cuenta.sub));
+    res.status(200).json(cuenta.toJSON());
+  } catch (error) {
+    next(error);
+  }
+}
+
+module.exports = { registrar, verificar, reenviar, login, perfil };
