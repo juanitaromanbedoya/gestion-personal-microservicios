@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "Gestión de Personal",
+    "slug": "gestion-personal-app",
+    "scheme": "gestionpersonal",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-sharing",
+      "expo-web-browser"
+    ]
+  }
+}
