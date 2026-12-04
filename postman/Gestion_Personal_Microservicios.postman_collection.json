@@ -1,0 +1,938 @@
+{
+  "info": {
+    "_postman_id": "d5c13f52-3b6e-499c-80a1-28271b263e15",
+    "name": "Gestion Personal - Microservicios",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57629292",
+    "_collection_link": "https://go.postman.co/collection/57629292-d5c13f52-3b6e-499c-80a1-28271b263e15?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Autenticación",
+      "item": [
+        {
+          "name": "Registro",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"correo\": \"{{correoNuevo}}\",\r\n  \"password\": \"{{passwordPrueba}}\",\r\n  \"nombre\": \"Prueba Uno\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{urlAuth}}/api/auth/registro",
+              "host": [
+                "{{urlAuth}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Reenviar verificacion",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"correo\": \"{{correoNuevo}}\" }\r\n",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{urlAuth}}/api/auth/reenviar-verificacion",
+              "host": [
+                "{{urlAuth}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "reenviar-verificacion"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login sin verificar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\":\"{{correoNuevo}}\",\"password\":\"{{passwordPrueba}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{urlAuth}}/api/auth/login",
+              "host": [
+                "{{urlAuth}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Verificar",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\":\"{{correoNuevo}}\",\"codigo\":\"{{codigoVerificacion}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{urlAuth}}/api/auth/verificar",
+              "host": [
+                "{{urlAuth}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "verificar"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login correcto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"token\", pm.response.json().token);",
+                  ""
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\":\"{{correoPrueba}}\",\"password\":\"{{passwordPrueba}}\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{urlAuth}}/api/auth/login",
+              "host": [
+                "{{urlAuth}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Clave errada",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\":\"{{correoPrueba}}\",\"password\":\"Incorrecta123\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{urlAuth}}/api/auth/login",
+              "host": [
+                "{{urlAuth}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Listar usuarios sin token",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar con token",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Usuario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"primerNombre\": \"Daniel\",\r\n  \"segundoNombre\": \"Andres\",\r\n  \"primerApellido\": \"Martinez\",\r\n  \"segundoApellido\": \"Garcia\",\r\n  \"fechaNacimiento\": \"2002-08-20\",\r\n  \"edad\": 24,\r\n  \"ciudadDomicilio\": \"Medellin\",\r\n  \"estado\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar usuario por ID.",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar Usuario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"primerNombre\": \"Laura\",\r\n  \"segundoNombre\": \"Valentina\",\r\n  \"primerApellido\": \"Gomez\",\r\n  \"segundoApellido\": \"Lopez\",\r\n  \"fechaNacimiento\": \"2000-05-15\",\r\n  \"edad\": 26,\r\n  \"ciudadDomicilio\": \"Envigado\",\r\n  \"estado\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Eliminar usuarios",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Teléfono",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"numeroTelefono\": \"3001234567\",\r\n  \"tipoTelefono\": \"Celular\",\r\n  \"usuarioId\": 2\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/telefonos",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "telefonos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Telefono",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/telefonos",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "telefonos"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Teléfonos por Usuario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/telefonos/usuario/2",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "telefonos",
+            "usuario",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar Telefono",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"numeroTelefono\": \"3109876543\",\r\n  \"tipoTelefono\": \"Celular\",\r\n  \"usuarioId\": 2,\r\n  \"activo\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/telefonos/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "telefonos",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Eliminar Teléfono",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/telefonos/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "telefonos",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Red Social",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Instagram\",\r\n  \"url\": \"https://www.instagram.com\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/redes-sociales",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "redes-sociales"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Red Social",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar Red Social",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"nombre\": \"Facebook\",\r\n  \"url\": \"https://www.facebook.com\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/redes-sociales/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "redes-sociales",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Eliminar red Social",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/redes-sociales/1",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "redes-sociales",
+            "1"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Crear Perfil Social",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"redSocialId\": 2,\r\n  \"usuarioId\": 2,\r\n  \"urlPerfil\": \"https://www.instagram.com/daniel.martinez/\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/perfiles-sociales",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "perfiles-sociales"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Perfiles",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar Perfiles por Usuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": []
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Actualizar Perfil",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"urlPerfil\": \"https://www.instagram.com/daniel.martinez24/\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlGestion}}/api/perfiles-sociales/2/2",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "perfiles-sociales",
+            "2",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Eliminar Perfil Social",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/perfiles-sociales/2/2",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "perfiles-sociales",
+            "2",
+            "2"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Canjear código OAuth por token",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"codigo\": \"{{codigoOAuth}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{urlAuth}}/api/auth/oauth/token",
+          "host": [
+            "{{urlAuth}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "oauth",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar personas completas",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlGestion}}/api/usuarios/completo",
+          "host": [
+            "{{urlGestion}}"
+          ],
+          "path": [
+            "api",
+            "usuarios",
+            "completo"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Reporte personas (PDF)",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{urlReportes}}/api/reportes/personas",
+          "host": [
+            "{{urlReportes}}"
+          ],
+          "path": [
+            "api",
+            "reportes",
+            "personas"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "pm.collectionVariables.set(\"token\", pm.response.json().token);"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "urlAuth",
+      "value": "https://srv-autenticacion-jr9d.onrender.com"
+    },
+    {
+      "key": "urlGestion",
+      "value": "https://srv-gestion-7k1x.onrender.com"
+    },
+    {
+      "key": "urlReportes",
+      "value": "https://srv-reportes-w350.onrender.com"
+    },
+    {
+      "key": "correoPrueba",
+      "value": ""
+    },
+    {
+      "key": "passwordPrueba",
+      "value": ""
+    },
+    {
+      "key": "correoNuevo",
+      "value": ""
+    },
+    {
+      "key": "codigoVerificacion",
+      "value": ""
+    },
+    {
+      "key": "codigoOAuth",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ]
+}
