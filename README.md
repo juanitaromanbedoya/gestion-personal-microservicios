@@ -34,7 +34,10 @@ Abre `.env` y escribe las direcciones públicas de los tres servicios en Render,
 EXPO_PUBLIC_AUTH_URL=
 EXPO_PUBLIC_GESTION_URL=
 EXPO_PUBLIC_REPORTES_URL=
+EXPO_PUBLIC_GOOGLE_LOGIN=false
 ```
+
+Deja `EXPO_PUBLIC_GOOGLE_LOGIN=false` salvo que quieras probar el ingreso con Google (ver *Ingreso con Google (opcional)* más abajo).
 
 Después inicia la app:
 
@@ -48,7 +51,7 @@ Escanea el código QR con Expo Go (en iOS, con la cámara). Si el celular no pue
 
 | Pantalla | Qué hace |
 |---|---|
-| **Login** | Ingreso con correo y contraseña. Si la cuenta no está verificada, lleva a la verificación. También tiene "Continuar con Google". |
+| **Login** | Ingreso con correo y contraseña. Si la cuenta no está verificada, lleva a la verificación. El botón "Continuar con Google" solo aparece si está activado (ver más abajo). |
 | **Registro** | Crea una cuenta con nombre, correo y contraseña (8 o más caracteres, con mayúscula, minúscula y número). Envía un código al correo. |
 | **Verificación** | Recibe el código del correo. Permite pedir un código nuevo, que anula el anterior. |
 | **Personas** | Lista las personas con sus teléfonos y redes sociales. Se actualiza deslizando hacia abajo. El botón "Nueva persona" abre un formulario (datos personales, teléfonos y perfiles sociales) con las mismas validaciones del servidor. Cada persona tiene un botón para eliminarla, con confirmación. |
@@ -75,8 +78,17 @@ Los estilos están hechos solo con `StyleSheet`. El token se guarda cifrado en e
 ## Notas
 
 - **Servidores en plan gratuito:** Render suspende los servicios tras 15 minutos sin uso, y la primera petición puede tardar hasta un minuto. La app muestra un aviso mientras tanto. Conviene abrir las tres direcciones en el navegador antes de probar.
-- **Ingreso con Google:** depende del enlace de retorno configurado en el servidor (`APP_REDIRECT_URL`). Con Expo Go, ese enlace incluye la IP de la red del computador, así que solo funciona en la red donde se configuró. Para revisar la app, **el camino principal es el login con correo**.
 - **Cuenta de prueba:** se entrega por un medio privado. No está en el repositorio.
+
+## Ingreso con Google (opcional)
+
+Viene desactivado. Para revisar la app, **el camino principal es el login con correo**. Para activarlo:
+
+1. Inicia la app con `npx expo start` y copia la dirección `exp://…` que muestra la terminal (por ejemplo `exp://192.168.x.x:8081`). El enlace de retorno es esa dirección seguida de `/--/auth`.
+2. En el panel de Render del servicio de autenticación, pon ese enlace en la variable `APP_REDIRECT_URL`.
+3. En el `.env` de la app, cambia a `EXPO_PUBLIC_GOOGLE_LOGIN=true` y reinicia con `npx expo start -c`.
+
+El enlace incluye la IP del computador, así que deja de funcionar si cambia la red. Además, la aplicación de Google está en modo de prueba: solo pueden ingresar los usuarios de prueba registrados.
 
 ## Seguridad
 

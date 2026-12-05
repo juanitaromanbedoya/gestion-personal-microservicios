@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import AuthScreen from '../../src/components/AuthScreen';
@@ -9,7 +9,9 @@ import { colores } from '../../src/components/theme';
 import { validarCorreo } from '../../src/components/validaciones';
 import { useAuth } from '../../src/context/AuthContext';
 import AvisoDemora from '../../src/components/AvisoDemora';
-import { URL_RETORNO } from '../../src/services/googleAuth';
+
+// El ingreso con Google es opcional: solo se muestra si EXPO_PUBLIC_GOOGLE_LOGIN=true en el .env.
+const GOOGLE_ACTIVO = process.env.EXPO_PUBLIC_GOOGLE_LOGIN === 'true';
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -23,12 +25,6 @@ export default function LoginScreen() {
   const [sinVerificar, setSinVerificar] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [conGoogle, setConGoogle] = useState(false);
-
-  // TEMPORAL: muestra el enlace de retorno para configurar APP_REDIRECT_URL en el servidor.
-  // Solo imprime la dirección base (sin código ni token). Quitar cuando esté configurado.
-  useEffect(() => {
-    console.log('APP_REDIRECT_URL =', URL_RETORNO);
-  }, []);
 
   const manejarGoogle = async () => {
     setErrorApi(null);
@@ -109,19 +105,23 @@ export default function LoginScreen() {
 
       <Button title="Ingresar" onPress={manejarLogin} loading={enviando} disabled={conGoogle} />
 
-      <View style={styles.separador}>
-        <View style={styles.linea} />
-        <Text style={styles.textoSeparador}>o</Text>
-        <View style={styles.linea} />
-      </View>
+      {GOOGLE_ACTIVO ? (
+        <>
+          <View style={styles.separador}>
+            <View style={styles.linea} />
+            <Text style={styles.textoSeparador}>o</Text>
+            <View style={styles.linea} />
+          </View>
 
-      <Button
-        title="Continuar con Google"
-        variant="secundario"
-        onPress={manejarGoogle}
-        loading={conGoogle}
-        disabled={enviando}
-      />
+          <Button
+            title="Continuar con Google"
+            variant="secundario"
+            onPress={manejarGoogle}
+            loading={conGoogle}
+            disabled={enviando}
+          />
+        </>
+      ) : null}
       <AvisoDemora activo={conGoogle || enviando} />
 
       {sinVerificar ? (
