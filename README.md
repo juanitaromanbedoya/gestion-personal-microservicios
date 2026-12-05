@@ -35,7 +35,7 @@ La rama `main` solo contiene documentación: este README, los scripts SQL, la co
 
 La app móvil que consume este backend está en la rama `front-app` de este mismo repositorio (Expo + Expo Router). Sus instrucciones de instalación y uso están en el README de esa rama.
 
-Las ramas del backend (`main`, `srv-autenticacion`, `srv-gestion` y `srv-reportes`) quedaron congeladas el 4 de diciembre de 2026 y están marcadas con la etiqueta `entrega-backend-2026-12-04`.
+Las ramas del backend (`main`, `srv-autenticacion`, `srv-gestion` y `srv-reportes`) quedaron congeladas el 4 de diciembre de 2026 y están marcadas con las etiquetas `entrega-2026-12-04-main`, `entrega-2026-12-04-srv-autenticacion`, `entrega-2026-12-04-srv-gestion` y `entrega-2026-12-04-srv-reportes`.
 
 ## Estructura de cada servicio
 
