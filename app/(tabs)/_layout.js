@@ -1,9 +1,14 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { colores } from '../../src/components/theme';
 
-function Icono({ simbolo, focused }) {
-  return <Text style={[styles.icono, !focused && styles.iconoInactivo]}>{simbolo}</Text>;
+// Ícono relleno cuando la pestaña está activa y de contorno cuando no. El color lo da
+// la barra según tabBarActiveTintColor / tabBarInactiveTintColor (colores del tema).
+function icono(nombre) {
+  return ({ focused, color, size }) => (
+    <Ionicons name={focused ? nombre : `${nombre}-outline`} size={size} color={color} />
+  );
 }
 
 export default function TabsLayout() {
@@ -18,23 +23,21 @@ export default function TabsLayout() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Personas', tabBarIcon: ({ focused }) => <Icono simbolo="👥" focused={focused} /> }}
+        options={{ title: 'Personas', tabBarIcon: icono('people') }}
       />
       <Tabs.Screen
         name="reporte"
-        options={{ title: 'Reporte', tabBarIcon: ({ focused }) => <Icono simbolo="📄" focused={focused} /> }}
+        options={{ title: 'Reporte', tabBarIcon: icono('document-text') }}
       />
       <Tabs.Screen
         name="perfil"
-        options={{ title: 'Perfil', tabBarIcon: ({ focused }) => <Icono simbolo="👤" focused={focused} /> }}
+        options={{ title: 'Perfil', tabBarIcon: icono('person-circle') }}
       />
     </Tabs>
   );
 }
 
 const styles = StyleSheet.create({
-  icono: { fontSize: 20 },
-  iconoInactivo: { opacity: 0.45 },
   titulo: { fontWeight: '700', color: colores.texto },
   header: { backgroundColor: colores.superficie },
 });

@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Button from './Button';
 import FormInput from './FormInput';
+import DateField from './DateField';
 import Message from './Message';
 import AvisoDemora from './AvisoDemora';
 import { colores } from './theme';
@@ -28,6 +29,10 @@ import {
   validarTextoRequerido,
   validarTipoTelefono,
   validarUrl,
+  configuracionRed,
+  enlaceDePerfil,
+  normalizarUsuarioRed,
+  validarUsuarioRed,
 } from './validaciones';
 import {
   crearPerfilSocial,
@@ -58,7 +63,7 @@ function FormularioPersona({ onCerrar, onCreada }) {
     ciudadDomicilio: '',
   });
   const [telefonos, setTelefonos] = useState([]); // [{ clave, numeroTelefono, tipoTelefono }]
-  const [perfiles, setPerfiles] = useState([]); // [{ clave, redSocialId, urlPerfil }]
+  const [perfiles, setPerfiles] = useState([]); // [{ clave, redSocialId, entrada }] (entrada = usuario o enlace)
   const [errores, setErrores] = useState({});
   const [errorApi, setErrorApi] = useState(null);
   const [guardando, setGuardando] = useState(false);
@@ -91,13 +96,40 @@ function FormularioPersona({ onCerrar, onCreada }) {
   const cambiarPerfil = (clave, campo, valor) =>
     setPerfiles((lista) => lista.map((p) => (p.clave === clave ? { ...p, [campo]: valor } : p)));
 
+  // GitHub, Instagram y LinkedIn: se escribe solo el usuario. Otras redes: enlace completo.
+  const configDe = (p) => configuracionRed(redes.find((r) => r.id === p.redSocialId)?.nombre);
+
+  const cambiarEntradaPerfil = (p, texto) => {
+    const config = configDe(p);
+    cambiarPerfil(p.clave, 'entrada', config ? normalizarUsuarioRed(texto, config) : texto);
+  };
+
+  const elegirRed = (p, redSocialId) => {
+    const config = configuracionRed(redes.find((r) => r.id === redSocialId)?.nombre);
+    setPerfiles((lista) =>
+      lista.map((x) =>
+        x.clave === p.clave
+          ? { ...x, redSocialId, entrada: config ? normalizarUsuarioRed(x.entrada, config) : x.entrada }
+          : x
+      )
+    );
+  };
+
+  // Enlace completo que se envía al backend en urlPerfil.
+  const enlaceFinal = (p) => {
+    const config = configDe(p);
+    return config ? enlaceDePerfil(normalizarUsuarioRed(p.entrada, config), config) : p.entrada.trim();
+  };
+
   const validar = () => {
     const e = {
       primerNombre: validarTextoRequerido(datos.primerNombre, 'El primer nombre'),
       segundoNombre: validarTextoOpcional(datos.segundoNombre),
       primerApellido: validarTextoRequerido(datos.primerApellido, 'El primer apellido'),
       segundoApellido: validarTextoOpcional(datos.segundoApellido),
-      fechaNacimiento: validarFechaNacimiento(datos.fechaNacimiento),
+      fechaNacimiento: datos.fechaNacimiento
+        ? validarFechaNacimiento(datos.fechaNacimiento)
+        : 'Elige la fecha de nacimiento',
       ciudadDomicilio: validarTextoRequerido(datos.ciudadDomicilio, 'La ciudad'),
     };
     telefonos.forEach((t) => {
@@ -109,7 +141,10 @@ function FormularioPersona({ onCerrar, onCreada }) {
       if (!p.redSocialId) e[`perfil-red-${p.clave}`] = 'Elige una red social';
       else if (redesUsadas.has(p.redSocialId)) e[`perfil-red-${p.clave}`] = 'Esa red social ya está en la lista';
       redesUsadas.add(p.redSocialId);
-      e[`perfil-url-${p.clave}`] = validarUrl(p.urlPerfil);
+      const config = configDe(p);
+      e[`perfil-url-${p.clave}`] = config
+        ? validarUsuarioRed(normalizarUsuarioRed(p.entrada, config), config)
+        : validarUrl(p.entrada);
     });
     setErrores(e);
     return !Object.values(e).some(Boolean);
@@ -156,7 +191,7 @@ function FormularioPersona({ onCerrar, onCreada }) {
     }
     for (const p of perfiles) {
       try {
-        await crearPerfilSocial({ redSocialId: p.redSocialId, usuarioId: persona.id, urlPerfil: p.urlPerfil.trim() });
+        await crearPerfilSocial({ redSocialId: p.redSocialId, usuarioId: persona.id, urlPerfil: enlaceFinal(p) });
       } catch (e) {
         const nombreRed = redes.find((r) => r.id === p.redSocialId)?.nombre || 'Red social';
         fallos.push(`${nombreRed}: ${e.message}`);
@@ -185,14 +220,11 @@ function FormularioPersona({ onCerrar, onCreada }) {
           <FormInput label="Segundo nombre" value={datos.segundoNombre} onChangeText={cambiar('segundoNombre')} error={errores.segundoNombre} maxLength={MAX_TEXTO} />
           <FormInput label="Primer apellido *" value={datos.primerApellido} onChangeText={cambiar('primerApellido')} error={errores.primerApellido} maxLength={MAX_TEXTO} />
           <FormInput label="Segundo apellido" value={datos.segundoApellido} onChangeText={cambiar('segundoApellido')} error={errores.segundoApellido} maxLength={MAX_TEXTO} />
-          <FormInput
+          <DateField
             label="Fecha de nacimiento *"
             value={datos.fechaNacimiento}
-            onChangeText={cambiar('fechaNacimiento')}
+            onChange={cambiar('fechaNacimiento')}
             error={errores.fechaNacimiento}
-            placeholder="AAAA-MM-DD"
-            keyboardType="numbers-and-punctuation"
-            maxLength={10}
           />
           <FormInput label="Ciudad de domicilio *" value={datos.ciudadDomicilio} onChangeText={cambiar('ciudadDomicilio')} error={errores.ciudadDomicilio} maxLength={MAX_TEXTO} />
 
@@ -243,21 +275,36 @@ function FormularioPersona({ onCerrar, onCreada }) {
                   <Text style={styles.label}>Red social</Text>
                   <View style={styles.chips}>
                     {redes.map((r) => (
-                      <Chip key={r.id} texto={r.nombre} activo={p.redSocialId === r.id} onPress={() => cambiarPerfil(p.clave, 'redSocialId', r.id)} />
+                      <Chip key={r.id} texto={r.nombre} activo={p.redSocialId === r.id} onPress={() => elegirRed(p, r.id)} />
                     ))}
                   </View>
                   {errores[`perfil-red-${p.clave}`] ? <Text style={styles.error}>{errores[`perfil-red-${p.clave}`]}</Text> : null}
-                  <FormInput
-                    label="Dirección del perfil"
-                    value={p.urlPerfil}
-                    onChangeText={(v) => cambiarPerfil(p.clave, 'urlPerfil', v)}
-                    error={errores[`perfil-url-${p.clave}`]}
-                    placeholder="https://…"
-                    autoCapitalize="none"
-                    autoCorrect={false}
-                    keyboardType="url"
-                    maxLength={MAX_URL}
-                  />
+                  {configDe(p) ? (
+                    <FormInput
+                      label="Usuario"
+                      prefijo={configDe(p).prefijo}
+                      value={p.entrada}
+                      onChangeText={(v) => cambiarEntradaPerfil(p, v)}
+                      error={errores[`perfil-url-${p.clave}`]}
+                      placeholder="usuario"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      // Permite pegar el enlace completo; la app extrae el usuario.
+                      maxLength={MAX_URL}
+                    />
+                  ) : (
+                    <FormInput
+                      label="Dirección del perfil"
+                      value={p.entrada}
+                      onChangeText={(v) => cambiarEntradaPerfil(p, v)}
+                      error={errores[`perfil-url-${p.clave}`]}
+                      placeholder="https://…"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      keyboardType="url"
+                      maxLength={MAX_URL}
+                    />
+                  )}
                   <Pressable onPress={() => setPerfiles((l) => l.filter((x) => x.clave !== p.clave))} style={styles.quitar}>
                     <Text style={styles.quitarTexto}>Quitar red social</Text>
                   </Pressable>
@@ -267,7 +314,7 @@ function FormularioPersona({ onCerrar, onCreada }) {
                 <Button
                   title="+ Agregar red social"
                   variant="secundario"
-                  onPress={() => setPerfiles((l) => [...l, { clave: nuevaClave(), redSocialId: null, urlPerfil: '' }])}
+                  onPress={() => setPerfiles((l) => [...l, { clave: nuevaClave(), redSocialId: null, entrada: '' }])}
                 />
               ) : null}
             </>

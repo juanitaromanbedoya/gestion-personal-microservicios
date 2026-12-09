@@ -73,3 +73,49 @@ export function validarUrl(valor) {
   if (!/^https?:\/\/\S+$/i.test(texto)) return 'Debe empezar por http:// o https://';
   return null;
 }
+
+// ---- Perfiles sociales: la persona escribe solo el usuario y la app arma el enlace ----
+
+const PERFILES_POR_RED = {
+  github: {
+    prefijo: 'https://github.com/',
+    enlace: /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#]+)/i,
+  },
+  instagram: {
+    prefijo: 'https://www.instagram.com/',
+    enlace: /^(?:https?:\/\/)?(?:www\.)?instagram\.com\/([^/?#]+)/i,
+  },
+  linkedin: {
+    prefijo: 'https://www.linkedin.com/in/',
+    enlace: /^(?:https?:\/\/)?(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([^/?#]+)/i,
+  },
+};
+
+// Configuración de la red según su nombre en el catálogo ("GitHub", "LinkedIn"...).
+// Devuelve null si la red no está en la lista: en ese caso se pide el enlace completo.
+export function configuracionRed(nombreRed) {
+  const clave = String(nombreRed || '').toLowerCase().replace(/[^a-z]/g, '');
+  return PERFILES_POR_RED[clave] ?? null;
+}
+
+// Limpia lo que escribe la persona: quita espacios y el @ inicial, y si pega un enlace
+// completo de esa red, se queda solo con el usuario.
+export function normalizarUsuarioRed(texto, config) {
+  let usuario = String(texto || '').replace(/\s+/g, '');
+  const coincidencia = config ? config.enlace.exec(usuario) : null;
+  if (coincidencia) usuario = coincidencia[1];
+  return usuario.replace(/^@+/, '');
+}
+
+export function enlaceDePerfil(usuario, config) {
+  return `${config.prefijo}${usuario}`;
+}
+
+// El enlace final debe cumplir las reglas del backend: http(s)://, sin espacios, máximo 255.
+export function validarUsuarioRed(usuario, config) {
+  if (!usuario) return 'Escribe el usuario';
+  if (!/^[A-Za-z0-9._%-]+$/.test(usuario)) return 'Usa solo letras, números, punto, guion o guion bajo';
+  const enlace = enlaceDePerfil(usuario, config);
+  if (enlace.length > MAX_URL) return `El enlace completo no puede superar ${MAX_URL} caracteres`;
+  return validarUrl(enlace);
+}

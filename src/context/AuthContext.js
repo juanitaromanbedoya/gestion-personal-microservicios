@@ -1,7 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { borrarToken, guardarToken, obtenerToken } from '../services/tokenStorage';
 import * as authService from '../services/authService';
-import { intercambiarCodigo, obtenerCodigoGoogle } from '../services/googleAuth';
+import {
+  escucharRetornoGoogle,
+  intercambiarCodigo,
+  obtenerCodigoGoogle,
+  tomarCodigoDeUrlInicial,
+} from '../services/googleAuth';
 import { ApiError, setManejadorNoAutorizado } from '../services/api';
 
 const AuthContext = createContext(null);
@@ -36,21 +41,6 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  // Al abrir la app se restaura la sesión desde expo-secure-store.
-  useEffect(() => {
-    (async () => {
-      try {
-        const guardado = await obtenerToken();
-        if (guardado) {
-          setToken(guardado);
-          cargarPerfil();
-        }
-      } finally {
-        setCargando(false);
-      }
-    })();
-  }, [cargarPerfil]);
-
   // Guarda el token de una respuesta { token, cuenta } (login normal o Google) e inicia la sesión.
   const establecerSesion = useCallback(
     async (datos) => {
@@ -65,6 +55,44 @@ export function AuthProvider({ children }) {
     },
     [cargarPerfil]
   );
+
+  // Cambia un código de Google que llegó fuera del flujo del botón (tarde, o porque Expo Go
+  // reabrió la app con el enlace de retorno). Si falla (vencido o ya usado), se ignora.
+  const ingresarConCodigoPendiente = useCallback(
+    async (codigo) => {
+      try {
+        await establecerSesion(await intercambiarCodigo(codigo));
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [establecerSesion]
+  );
+
+  // Escucha los enlaces de retorno de Google mientras la app está abierta.
+  useEffect(() => escucharRetornoGoogle(ingresarConCodigoPendiente), [ingresarConCodigoPendiente]);
+
+  // Al abrir la app: si se abrió con un código de Google pendiente, se usa; si no,
+  // se restaura la sesión guardada en expo-secure-store.
+  useEffect(() => {
+    (async () => {
+      try {
+        const codigo = await tomarCodigoDeUrlInicial();
+        if (codigo && (await ingresarConCodigoPendiente(codigo))) return;
+
+        const guardado = await obtenerToken();
+        if (guardado) {
+          setToken(guardado);
+          cargarPerfil();
+        }
+      } finally {
+        setCargando(false);
+      }
+    })();
+    // Solo al montar.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const iniciarSesion = useCallback(
     async (correo, password) => {
