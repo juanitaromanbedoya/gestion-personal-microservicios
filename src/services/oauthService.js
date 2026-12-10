@@ -4,6 +4,13 @@ const Cuenta = require('../models/Cuenta');
 const environment = require('../config/environment');
 const { generarAleatorio, hashCodigo } = require('../utils/crypto');
 const { crearError, registrarError } = require('../utils/helpers');
+const {
+  LARGO_MAXIMO_STATE,
+  esRedireccionPermitida,
+  codificarState,
+  decodificarState,
+  agregarCodigo
+} = require('../utils/redireccion');
 
 const MINUTOS_STATE = 10;
 const MINUTOS_CODIGO = 5;
@@ -29,13 +36,27 @@ class OAuthService {
     return estrategia;
   }
 
-  // Paso 1: genera el state y devuelve la direccion del proveedor
-  async iniciar(nombreProveedor) {
+  // Paso 1: genera el state y devuelve la direccion del proveedor.
+  // redireccion (opcional) es la direccion de la app a la que se regresa; sin ella se usa APP_REDIRECT_URL.
+  async iniciar(nombreProveedor, redireccion) {
     try {
       const estrategia = this.#estrategia(nombreProveedor);
-      await this.#oauth.limpiarVencidos();
 
-      const state = generarAleatorio(24);
+      let state;
+      if (redireccion === undefined) {
+        state = generarAleatorio(24);
+      } else {
+        if (!esRedireccionPermitida(redireccion)) {
+          throw crearError('La direccion de regreso (redirect) no esta permitida', 400);
+        }
+        // Token mas corto para que la direccion quepa en la columna del state
+        state = codificarState(generarAleatorio(16), redireccion);
+        if (state.length > LARGO_MAXIMO_STATE) {
+          throw crearError('La direccion de regreso (redirect) es demasiado larga', 400);
+        }
+      }
+
+      await this.#oauth.limpiarVencidos();
       await this.#oauth.guardarState(state, estrategia.nombre, MINUTOS_STATE);
       return estrategia.construirUrlAutorizacion(state);
     } catch (error) {
@@ -61,6 +82,13 @@ class OAuthService {
         throw crearError('El parametro state es invalido o vencio', 400);
       }
 
+      // La direccion viaja dentro del state ya consumido; se vuelve a validar por si cambio la lista
+      const redireccionState = decodificarState(datos.state);
+      if (redireccionState !== null && !esRedireccionPermitida(redireccionState)) {
+        throw crearError('La direccion de regreso (redirect) no esta permitida', 400);
+      }
+      const redireccion = redireccionState ?? environment.oauth.appRedirectUrl;
+
       let perfil;
       try {
         perfil = await estrategia.obtenerPerfil(datos.code);
@@ -81,9 +109,7 @@ class OAuthService {
       await this.#oauth.guardarCodigo(hashCodigo(codigo), cuenta.id, MINUTOS_CODIGO);
 
       // El JWT nunca viaja en la URL: solo el codigo de un solo uso
-      const destino = new URL(environment.oauth.appRedirectUrl);
-      destino.searchParams.set('codigo', codigo);
-      return destino.toString();
+      return agregarCodigo(redireccion, codigo);
     } catch (error) {
       registrarError('OAuthService.completar', error);
       throw error;

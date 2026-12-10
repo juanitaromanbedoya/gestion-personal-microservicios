@@ -13,11 +13,16 @@ const oauthService = new OAuthService(
   [new GoogleStrategy()]
 );
 
-// GET /api/auth/{proveedor} -> redirige al proveedor
+// GET /api/auth/{proveedor}?redirect=... -> redirige al proveedor.
+// redirect es opcional y debe estar en la lista permitida (si no, 400 sin redirigir)
 function iniciar(proveedor) {
   return async (req, res, next) => {
     try {
-      res.redirect(await oauthService.iniciar(proveedor));
+      const { redirect } = req.query;
+      if (redirect !== undefined && typeof redirect !== 'string') {
+        throw crearError('La direccion de regreso (redirect) no esta permitida', 400);
+      }
+      res.redirect(await oauthService.iniciar(proveedor, redirect));
     } catch (error) {
       next(error);
     }

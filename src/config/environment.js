@@ -25,7 +25,12 @@ const environment = {
   },
   oauth: {
     serviceUrl: process.env.SERVICE_URL,
-    appRedirectUrl: process.env.APP_REDIRECT_URL
+    appRedirectUrl: process.env.APP_REDIRECT_URL,
+    // Direcciones de regreso exactas que se aceptan en ?redirect= (separadas por coma)
+    redirectUrlsPermitidas: (process.env.APP_REDIRECT_URLS_PERMITIDAS || '')
+      .split(',')
+      .map(direccion => direccion.trim())
+      .filter(direccion => direccion.length > 0)
   },
   cors: {
     origin: (process.env.CORS_ORIGIN || 'http://localhost:8000,http://127.0.0.1:8000')
