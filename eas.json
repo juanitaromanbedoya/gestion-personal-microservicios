@@ -1,0 +1,20 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "preview": {
+      "distribution": "internal",
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_AUTH_URL": "https://srv-autenticacion-jr9d.onrender.com",
+        "EXPO_PUBLIC_GESTION_URL": "https://srv-gestion-7k1x.onrender.com",
+        "EXPO_PUBLIC_REPORTES_URL": "https://srv-reportes-w350.onrender.com",
+        "EXPO_PUBLIC_GOOGLE_LOGIN": "true"
+      }
+    }
+  }
+}

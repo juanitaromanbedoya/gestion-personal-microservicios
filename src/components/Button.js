@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
-import { colores } from './theme';
+import { colores, medidas, web } from './theme';
 
 export default function Button({ title, onPress, loading = false, disabled = false, variant = 'primario' }) {
   const secundario = variant === 'secundario';
@@ -9,10 +9,12 @@ export default function Button({ title, onPress, loading = false, disabled = fal
     <Pressable
       onPress={onPress}
       disabled={inactivo}
-      style={({ pressed }) => [
+      // "hovered" solo existe en web (React Native Web); en el celular siempre es undefined.
+      style={({ pressed, hovered }) => [
         styles.boton,
         secundario ? styles.botonSecundario : styles.botonPrimario,
-        pressed && !inactivo && (secundario ? styles.presionadoSecundario : styles.presionadoPrimario),
+        !inactivo && web.cursor,
+        (pressed || hovered) && !inactivo && (secundario ? styles.presionadoSecundario : styles.presionadoPrimario),
         inactivo && styles.inactivo,
       ]}
     >
@@ -32,12 +34,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 6,
-    minHeight: 48,
+    minHeight: Math.max(48, medidas.tactilMin),
   },
   botonPrimario: { backgroundColor: colores.primario },
   botonSecundario: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colores.primario },
   presionadoPrimario: { backgroundColor: colores.primarioOscuro },
-  presionadoSecundario: { backgroundColor: '#E8F0FD' },
+  presionadoSecundario: { backgroundColor: colores.primarioSuave },
   inactivo: { opacity: 0.6 },
   texto: { color: '#fff', fontSize: 16, fontWeight: '600' },
   textoSecundario: { color: colores.primario },

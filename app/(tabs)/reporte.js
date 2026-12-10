@@ -1,12 +1,16 @@
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import AvisoDemora from '../../src/components/AvisoDemora';
 import Button from '../../src/components/Button';
 import Message from '../../src/components/Message';
-import { colores } from '../../src/components/theme';
+import { colores, contenidoEscritorio, tarjeta, tipografia } from '../../src/components/theme';
+import useDisenio from '../../src/hooks/useDisenio';
 import { compartirArchivo, descargarReportePersonas } from '../../src/services/reportesService';
 
+const esWeb = Platform.OS === 'web';
+
 export default function ReporteScreen() {
+  const { esEscritorio } = useDisenio();
   const [descargando, setDescargando] = useState(false);
   const [archivo, setArchivo] = useState(null); // último PDF descargado
   const [error, setError] = useState(null);
@@ -39,12 +43,14 @@ export default function ReporteScreen() {
   };
 
   return (
-    <ScrollView style={styles.fondo} contentContainerStyle={styles.contenido}>
+    <ScrollView style={styles.fondo} contentContainerStyle={[styles.contenido, esEscritorio && contenidoEscritorio]}>
       <View style={styles.tarjeta}>
         <Text style={styles.titulo}>Reporte de personas</Text>
         <Text style={styles.texto}>
-          Genera un PDF con todas las personas activas, sus teléfonos y sus redes sociales. Al terminar se abre el
-          menú del sistema para verlo, guardarlo en el teléfono o compartirlo.
+          Genera un PDF con todas las personas activas, sus teléfonos y sus redes sociales.{' '}
+          {esWeb
+            ? 'Al terminar se abre en una pestaña nueva (o se descarga).'
+            : 'Al terminar se abre el menú del sistema para verlo, guardarlo en el teléfono o compartirlo.'}
         </Text>
 
         {descargando ? (
@@ -68,7 +74,11 @@ export default function ReporteScreen() {
               <View style={styles.listo}>
                 <Message tipo="exito" texto="Reporte descargado." />
                 <Text style={styles.nombreArchivo}>{archivo.name}</Text>
-                <Button title="Abrir o compartir de nuevo" variant="secundario" onPress={() => abrir(archivo)} />
+                <Button
+                  title={esWeb ? 'Abrir de nuevo' : 'Abrir o compartir de nuevo'}
+                  variant="secundario"
+                  onPress={() => abrir(archivo)}
+                />
               </View>
             ) : null}
           </>
@@ -81,15 +91,9 @@ export default function ReporteScreen() {
 const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: colores.fondo },
   contenido: { padding: 16 },
-  tarjeta: {
-    backgroundColor: colores.superficie,
-    borderRadius: 12,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E4E8EE',
-  },
-  titulo: { fontSize: 18, fontWeight: '700', color: colores.texto, marginBottom: 6 },
-  texto: { fontSize: 14, color: colores.textoSuave, lineHeight: 20, marginBottom: 16 },
+  tarjeta: { ...tarjeta, padding: 20 },
+  titulo: { ...tipografia.titulo, fontSize: 20, marginBottom: 6 },
+  texto: { ...tipografia.subtitulo, marginBottom: 16 },
   cargando: { alignItems: 'center', paddingVertical: 20 },
   textoCargando: { marginTop: 12, fontSize: 15, color: colores.texto },
   error: { marginTop: 4 },

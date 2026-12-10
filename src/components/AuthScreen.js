@@ -1,14 +1,19 @@
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colores } from './theme';
+import { colores, medidas, soloWeb, tarjeta, tipografia } from './theme';
+import useDisenio from '../hooks/useDisenio';
 
-// Contenedor común de las pantallas de login, registro y verificación.
+// Contenedor común de login, registro y verificación: la misma tarjeta sobre fondo suave
+// en el celular y en el navegador. En el celular ocupa el ancho disponible con márgenes
+// cómodos; en computador se centra con un ancho máximo y más relleno.
 export default function AuthScreen({ titulo, subtitulo, children }) {
+  const { esEscritorio } = useDisenio();
+
   return (
     <SafeAreaView style={styles.fondo}>
-      <KeyboardAvoidingView style={styles.fondo} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
-          <View style={styles.tarjeta}>
+          <View style={[styles.tarjeta, esEscritorio && styles.tarjetaEscritorio]}>
             <Text style={styles.titulo}>{titulo}</Text>
             {subtitulo ? <Text style={styles.subtitulo}>{subtitulo}</Text> : null}
             {children}
@@ -20,21 +25,18 @@ export default function AuthScreen({ titulo, subtitulo, children }) {
 }
 
 const styles = StyleSheet.create({
-  fondo: { flex: 1, backgroundColor: colores.fondo },
-  scroll: { flexGrow: 1, justifyContent: 'center', padding: 20 },
+  fondo: { flex: 1, backgroundColor: colores.fondoPagina },
+  flex: { flex: 1 },
+  // En web, menos relleno vertical: si la tarjeta cabe en la ventana, no aparece scroll.
+  scroll: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 24, ...soloWeb({ paddingVertical: 12 }) },
   tarjeta: {
-    backgroundColor: colores.superficie,
-    borderRadius: 12,
-    padding: 20,
+    ...tarjeta,
     width: '100%',
-    maxWidth: 420,
+    maxWidth: medidas.anchoMaxTarjetaAuth,
     alignSelf: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.06,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 2,
+    padding: 24,
   },
-  titulo: { fontSize: 24, fontWeight: '700', color: colores.texto, marginBottom: 6 },
-  subtitulo: { fontSize: 14, color: colores.textoSuave, marginBottom: 18, lineHeight: 20 },
+  tarjetaEscritorio: { padding: 32 },
+  titulo: { ...tipografia.titulo, marginBottom: 8 },
+  subtitulo: { ...tipografia.subtitulo, marginBottom: 22 },
 });

@@ -8,6 +8,9 @@ import Message from '../../src/components/Message';
 import { colores } from '../../src/components/theme';
 import { validarCorreo, validarPassword } from '../../src/components/validaciones';
 import { registro } from '../../src/services/authService';
+import AvisoDemora from '../../src/components/AvisoDemora';
+import GoogleButton, { SeparadorO } from '../../src/components/GoogleButton';
+import useIngresoGoogle from '../../src/hooks/useIngresoGoogle';
 
 export default function RegistroScreen() {
   const router = useRouter();
@@ -19,6 +22,14 @@ export default function RegistroScreen() {
   const [errores, setErrores] = useState({});
   const [errorApi, setErrorApi] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const google = useIngresoGoogle();
+
+  // Mismo ingreso con Google que en Login (crea la cuenta si no existe).
+  const manejarGoogle = async () => {
+    setErrorApi(null);
+    const error = await google.ingresar(); // si sale bien, Stack.Protected lleva a las pestañas
+    if (error) setErrorApi(error);
+  };
 
   const manejarRegistro = async () => {
     const nuevosErrores = {
@@ -90,7 +101,15 @@ export default function RegistroScreen() {
         onSubmitEditing={manejarRegistro}
       />
 
-      <Button title="Registrarme" onPress={manejarRegistro} loading={enviando} />
+      <Button title="Registrarme" onPress={manejarRegistro} loading={enviando} disabled={google.conGoogle} />
+
+      {google.disponible ? (
+        <>
+          <SeparadorO />
+          <GoogleButton onPress={manejarGoogle} loading={google.conGoogle} disabled={enviando} />
+        </>
+      ) : null}
+      <AvisoDemora activo={google.conGoogle || enviando} />
 
       <View style={styles.pie}>
         <Text style={styles.textoPie}>¿Ya tienes cuenta? </Text>
@@ -103,7 +122,8 @@ export default function RegistroScreen() {
 }
 
 const styles = StyleSheet.create({
-  pie: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 18 },
+  pie: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 8 },
   textoPie: { color: colores.textoSuave, fontSize: 14 },
-  enlace: { color: colores.primario, fontSize: 14, fontWeight: '600' },
+  // Relleno vertical para un área táctil de al menos 44 px.
+  enlace: { color: colores.primario, fontSize: 14, fontWeight: '600', paddingVertical: 13 },
 });

@@ -144,6 +144,20 @@ export async function obtenerCodigoGoogle() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Solo web: el navegador va a Google en la MISMA pestaña (sin ventanas emergentes) y el
+// backend vuelve a APP_REDIRECT_URL?codigo=... (por ejemplo http://localhost:8000/auth),
+// donde la ruta app/auth.js canjea el código.
+// ---------------------------------------------------------------------------
+
+export function abrirGoogleEnEstaPestana() {
+  window.location.assign(`${URLS.auth}/api/auth/google`);
+}
+
+export function esCodigoValido(codigo) {
+  return typeof codigo === 'string' && FORMATO_CODIGO.test(codigo);
+}
+
 /** Paso 3: POST /api/auth/oauth/token { codigo } → { token, tipo, cuenta } */
 export function intercambiarCodigo(codigo) {
   return api.post('auth', '/api/auth/oauth/token', { codigo }, { auth: false });

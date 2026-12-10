@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Platform } from 'react-native';
 import { borrarToken, guardarToken, obtenerToken } from '../services/tokenStorage';
 import * as authService from '../services/authService';
 import {
@@ -10,6 +11,10 @@ import {
 import { ApiError, setManejadorNoAutorizado } from '../services/api';
 
 const AuthContext = createContext(null);
+
+// En web el código de Google lo canjea la ruta app/auth.js. Por eso la escucha de enlaces
+// y la URL inicial (que en web es la URL de la página) solo se usan en el celular.
+const esWeb = Platform.OS === 'web';
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(null);
@@ -71,14 +76,17 @@ export function AuthProvider({ children }) {
   );
 
   // Escucha los enlaces de retorno de Google mientras la app está abierta.
-  useEffect(() => escucharRetornoGoogle(ingresarConCodigoPendiente), [ingresarConCodigoPendiente]);
+  useEffect(
+    () => (esWeb ? undefined : escucharRetornoGoogle(ingresarConCodigoPendiente)),
+    [ingresarConCodigoPendiente]
+  );
 
   // Al abrir la app: si se abrió con un código de Google pendiente, se usa; si no,
   // se restaura la sesión guardada en expo-secure-store.
   useEffect(() => {
     (async () => {
       try {
-        const codigo = await tomarCodigoDeUrlInicial();
+        const codigo = esWeb ? null : await tomarCodigoDeUrlInicial();
         if (codigo && (await ingresarConCodigoPendiente(codigo))) return;
 
         const guardado = await obtenerToken();
@@ -107,6 +115,14 @@ export function AuthProvider({ children }) {
     await establecerSesion(await intercambiarCodigo(codigo));
   }, [establecerSesion]);
 
+  // Solo web: canjea el código que llegó a app/auth.js. Lanza el error si falla.
+  const iniciarSesionConCodigoGoogle = useCallback(
+    async (codigo) => {
+      await establecerSesion(await intercambiarCodigo(codigo));
+    },
+    [establecerSesion]
+  );
+
   const valor = useMemo(
     () => ({
       token,
@@ -115,10 +131,11 @@ export function AuthProvider({ children }) {
       autenticado: Boolean(token),
       iniciarSesion,
       iniciarSesionConGoogle,
+      iniciarSesionConCodigoGoogle,
       cerrarSesion,
       cargarPerfil,
     }),
-    [token, usuario, cargando, iniciarSesion, iniciarSesionConGoogle, cerrarSesion, cargarPerfil]
+    [token, usuario, cargando, iniciarSesion, iniciarSesionConGoogle, iniciarSesionConCodigoGoogle, cerrarSesion, cargarPerfil]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

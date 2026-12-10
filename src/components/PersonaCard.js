@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
-import { colores } from './theme';
+import { colores, esWeb, medidas, tarjeta, web } from './theme';
 
 function nombreDe(persona) {
   return (
@@ -10,7 +11,10 @@ function nombreDe(persona) {
   );
 }
 
-export default function PersonaCard({ persona, onEliminar, eliminando }) {
+export default function PersonaCard({ persona, onEliminar, eliminando, style }) {
+  // Hover sutil en la tarjeta (solo web; en el celular "hover" nunca cambia).
+  const [hover, setHover] = useState(false);
+
   const telefonos = (persona.telefonos || []).filter((t) => t.activo !== 0);
   const perfiles = persona.perfilesSociales || [];
   const detalles = [
@@ -20,7 +24,10 @@ export default function PersonaCard({ persona, onEliminar, eliminando }) {
   ].filter(Boolean);
 
   return (
-    <View style={styles.tarjeta}>
+    <View
+      style={[styles.tarjeta, hover && styles.tarjetaHover, style]}
+      {...(esWeb ? { onPointerEnter: () => setHover(true), onPointerLeave: () => setHover(false) } : null)}
+    >
       <View style={styles.encabezado}>
         <View style={styles.flex}>
           <Text style={styles.nombre}>{nombreDe(persona)}</Text>
@@ -30,7 +37,7 @@ export default function PersonaCard({ persona, onEliminar, eliminando }) {
           onPress={() => onEliminar(persona)}
           disabled={eliminando}
           hitSlop={8}
-          style={({ pressed }) => [styles.botonEliminar, pressed && styles.botonEliminarPresionado]}
+          style={({ pressed, hovered }) => [styles.botonEliminar, (pressed || hovered) && styles.botonEliminarPresionado]}
           accessibilityLabel={`Eliminar a ${nombreDe(persona)}`}
         >
           {eliminando ? (
@@ -75,14 +82,8 @@ export default function PersonaCard({ persona, onEliminar, eliminando }) {
 }
 
 const styles = StyleSheet.create({
-  tarjeta: {
-    backgroundColor: colores.superficie,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: '#E4E8EE',
-  },
+  tarjeta: { ...tarjeta, padding: 16, marginBottom: 12 },
+  tarjetaHover: { borderColor: colores.bordeHover, ...web.sombraHover },
   encabezado: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 4 },
   flex: { flex: 1, paddingRight: 8 },
   nombre: { fontSize: 17, fontWeight: '700', color: colores.texto },
@@ -94,7 +95,10 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colores.error,
     minWidth: 76,
+    minHeight: medidas.tactilMin,
     alignItems: 'center',
+    justifyContent: 'center',
+    ...web.cursor,
   },
   botonEliminarPresionado: { backgroundColor: colores.errorFondo },
   textoEliminar: { color: colores.error, fontWeight: '600', fontSize: 13 },

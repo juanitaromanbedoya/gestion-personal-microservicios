@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Button from '../../src/components/Button';
-import { colores } from '../../src/components/theme';
+import { colores, contenidoEscritorio, tarjeta } from '../../src/components/theme';
+import useDisenio from '../../src/hooks/useDisenio';
 import { useAuth } from '../../src/context/AuthContext';
 
 export default function PerfilScreen() {
   const { usuario, cerrarSesion } = useAuth();
+  const { esEscritorio } = useDisenio();
   const [saliendo, setSaliendo] = useState(false);
 
   const salir = async () => {
@@ -14,7 +16,7 @@ export default function PerfilScreen() {
   };
 
   return (
-    <View style={styles.fondo}>
+    <View style={[styles.fondo, esEscritorio && contenidoEscritorio]}>
       <View style={styles.tarjeta}>
         {usuario?.nombre ? <Text style={styles.nombre}>{usuario.nombre}</Text> : null}
         <Text style={styles.label}>Correo</Text>
@@ -27,14 +29,7 @@ export default function PerfilScreen() {
 
 const styles = StyleSheet.create({
   fondo: { flex: 1, backgroundColor: colores.fondo, padding: 16 },
-  tarjeta: {
-    backgroundColor: colores.superficie,
-    borderRadius: 12,
-    padding: 16,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: '#E4E8EE',
-  },
+  tarjeta: { ...tarjeta, padding: 20, marginBottom: 16 },
   nombre: { fontSize: 18, fontWeight: '700', color: colores.texto, marginBottom: 10 },
   label: { fontSize: 12, fontWeight: '700', color: colores.textoSuave, textTransform: 'uppercase' },
   correo: { fontSize: 16, color: colores.texto, marginTop: 4 },

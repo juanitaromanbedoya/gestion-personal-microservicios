@@ -1,14 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Button from '../../src/components/Button';
 import Cargando from '../../src/components/Cargando';
 import ErrorConReintento from '../../src/components/ErrorConReintento';
 import PersonaCard from '../../src/components/PersonaCard';
 import PersonaFormModal from '../../src/components/PersonaFormModal';
 import { colores } from '../../src/components/theme';
+import { avisar, confirmar } from '../../src/utils/dialogos';
+import useDisenio from '../../src/hooks/useDisenio';
 import { eliminarPersona, listarPersonasCompleto } from '../../src/services/personasService';
 
 export default function PersonasScreen() {
+  // En computador (web) la lista va en 2 columnas; en el celular, en una.
+  const { esEscritorio } = useDisenio();
+  const columnas = esEscritorio ? 2 : 1;
   const [personas, setPersonas] = useState([]);
   const [cargando, setCargando] = useState(true); // primera carga o "Reintentar"
   const [refrescando, setRefrescando] = useState(false); // pull-to-refresh
@@ -35,33 +40,30 @@ export default function PersonasScreen() {
     cargar('inicial');
   }, [cargar]);
 
-  const confirmarEliminar = (persona) => {
+  const confirmarEliminar = async (persona) => {
     const nombre = persona.nombreCompleto || `${persona.primerNombre} ${persona.primerApellido}`;
-    Alert.alert('¿Seguro?', `Se eliminará a ${nombre}.`, [
-      { text: 'Cancelar', style: 'cancel' },
-      {
-        text: 'Eliminar',
-        style: 'destructive',
-        onPress: async () => {
-          setEliminandoId(persona.id);
-          try {
-            await eliminarPersona(persona.id);
-            await cargar('silencioso');
-          } catch (e) {
-            Alert.alert('No se pudo eliminar', e.message);
-          } finally {
-            setEliminandoId(null);
-          }
-        },
-      },
-    ]);
+    const confirmado = await confirmar('¿Seguro?', `Se eliminará a ${nombre}.`, {
+      textoConfirmar: 'Eliminar',
+      destructivo: true,
+    });
+    if (!confirmado) return;
+
+    setEliminandoId(persona.id);
+    try {
+      await eliminarPersona(persona.id);
+      await cargar('silencioso');
+    } catch (e) {
+      avisar('No se pudo eliminar', e.message);
+    } finally {
+      setEliminandoId(null);
+    }
   };
 
   const alCrear = async (persona, fallos) => {
     setModalVisible(false);
     await cargar('silencioso');
     if (fallos.length > 0) {
-      Alert.alert(
+      avisar(
         'Persona creada con avisos',
         `${persona.nombreCompleto || 'La persona'} se guardó, pero esto no se pudo agregar:\n\n${fallos.join('\n')}`
       );
@@ -76,12 +78,25 @@ export default function PersonasScreen() {
   } else {
     contenido = (
       <FlatList
+        // FlatList exige volver a montarse cuando cambia numColumns.
+        key={`columnas-${columnas}`}
+        numColumns={columnas}
         data={personas}
         keyExtractor={(p) => String(p.id)}
         renderItem={({ item }) => (
-          <PersonaCard persona={item} onEliminar={confirmarEliminar} eliminando={eliminandoId === item.id} />
+          <PersonaCard
+            persona={item}
+            onEliminar={confirmarEliminar}
+            eliminando={eliminandoId === item.id}
+            style={esEscritorio && styles.celdaEscritorio}
+          />
         )}
-        contentContainerStyle={[styles.lista, personas.length === 0 && styles.listaVacia]}
+        columnWrapperStyle={esEscritorio ? styles.filaEscritorio : undefined}
+        contentContainerStyle={[
+          styles.lista,
+          esEscritorio && styles.listaEscritorio,
+          personas.length === 0 && styles.listaVacia,
+        ]}
         refreshControl={
           <RefreshControl refreshing={refrescando} onRefresh={() => cargar('refresco')} colors={[colores.primario]} tintColor={colores.primario} />
         }
@@ -105,7 +120,7 @@ export default function PersonasScreen() {
 
   return (
     <View style={styles.fondo}>
-      <View style={styles.barra}>
+      <View style={[styles.barra, esEscritorio && styles.barraEscritorio]}>
         <Text style={styles.contador}>{cargando ? ' ' : `${personas.length} persona${personas.length === 1 ? '' : 's'}`}</Text>
         <View style={styles.botonNueva}>
           <Button title="+ Nueva persona" onPress={() => setModalVisible(true)} />
@@ -132,6 +147,12 @@ const styles = StyleSheet.create({
   contador: { fontSize: 14, color: colores.textoSuave },
   botonNueva: { minWidth: 160 },
   lista: { padding: 16, paddingTop: 8 },
+  // Solo computador (web)
+  barraEscritorio: { paddingHorizontal: 24, paddingTop: 18, paddingBottom: 8 },
+  listaEscritorio: { paddingHorizontal: 24, paddingTop: 12, paddingBottom: 32 },
+  filaEscritorio: { gap: 16 },
+  // Mitad del ancho cada una; con número impar, la última no se estira.
+  celdaEscritorio: { flexBasis: 0, flexGrow: 1, maxWidth: 'calc(50% - 8px)', marginBottom: 16 },
   listaVacia: { flexGrow: 1, justifyContent: 'center' },
   avisoError: { backgroundColor: colores.errorFondo, borderRadius: 8, padding: 12, marginBottom: 12 },
   textoError: { color: colores.error, fontSize: 14 },

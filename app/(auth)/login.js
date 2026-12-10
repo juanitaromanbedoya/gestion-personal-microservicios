@@ -9,14 +9,15 @@ import { colores } from '../../src/components/theme';
 import { validarCorreo } from '../../src/components/validaciones';
 import { useAuth } from '../../src/context/AuthContext';
 import AvisoDemora from '../../src/components/AvisoDemora';
-
-// El ingreso con Google es opcional: solo se muestra si EXPO_PUBLIC_GOOGLE_LOGIN=true en el .env.
-const GOOGLE_ACTIVO = process.env.EXPO_PUBLIC_GOOGLE_LOGIN === 'true';
+import GoogleButton, { SeparadorO } from '../../src/components/GoogleButton';
+import useIngresoGoogle from '../../src/hooks/useIngresoGoogle';
 
 export default function LoginScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { iniciarSesion, iniciarSesionConGoogle } = useAuth();
+  const { iniciarSesion } = useAuth();
+  const google = useIngresoGoogle();
+  const conGoogle = google.conGoogle;
 
   const [correo, setCorreo] = useState(typeof params.correo === 'string' ? params.correo : '');
   const [password, setPassword] = useState('');
@@ -24,26 +25,12 @@ export default function LoginScreen() {
   const [errorApi, setErrorApi] = useState(null);
   const [sinVerificar, setSinVerificar] = useState(false);
   const [enviando, setEnviando] = useState(false);
-  const [conGoogle, setConGoogle] = useState(false);
 
   const manejarGoogle = async () => {
     setErrorApi(null);
     setSinVerificar(false);
-    setConGoogle(true);
-    try {
-      await iniciarSesionConGoogle();
-      // Stack.Protected lleva a las pestañas al cambiar el estado de sesión.
-    } catch (e) {
-      if (e.cancelado) {
-        setErrorApi({ texto: 'Cancelaste el ingreso con Google. Si te apareció un error en el navegador, intenta de nuevo.' });
-      } else if (e.status === 401) {
-        setErrorApi({ texto: 'El código de Google venció o ya se usó. Vuelve a tocar "Continuar con Google".' });
-      } else {
-        setErrorApi({ texto: e.message || 'No se pudo ingresar con Google.', detalles: e.detalles });
-      }
-    } finally {
-      setConGoogle(false);
-    }
+    const error = await google.ingresar(); // si sale bien, Stack.Protected lleva a las pestañas
+    if (error) setErrorApi(error);
   };
 
   const mensajeExito = params.verificado === '1' ? 'Cuenta verificada. Ya puedes iniciar sesión.' : null;
@@ -105,21 +92,10 @@ export default function LoginScreen() {
 
       <Button title="Ingresar" onPress={manejarLogin} loading={enviando} disabled={conGoogle} />
 
-      {GOOGLE_ACTIVO ? (
+      {google.disponible ? (
         <>
-          <View style={styles.separador}>
-            <View style={styles.linea} />
-            <Text style={styles.textoSeparador}>o</Text>
-            <View style={styles.linea} />
-          </View>
-
-          <Button
-            title="Continuar con Google"
-            variant="secundario"
-            onPress={manejarGoogle}
-            loading={conGoogle}
-            disabled={enviando}
-          />
+          <SeparadorO />
+          <GoogleButton onPress={manejarGoogle} loading={conGoogle} disabled={enviando} />
         </>
       ) : null}
       <AvisoDemora activo={conGoogle || enviando} />
@@ -143,10 +119,8 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  separador: { flexDirection: 'row', alignItems: 'center', marginVertical: 14 },
-  linea: { flex: 1, height: 1, backgroundColor: colores.borde },
-  textoSeparador: { marginHorizontal: 10, color: colores.textoSuave, fontSize: 13 },
-  pie: { flexDirection: 'row', justifyContent: 'center', flexWrap: 'wrap', marginTop: 18 },
+  pie: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', flexWrap: 'wrap', marginTop: 8 },
   textoPie: { color: colores.textoSuave, fontSize: 14 },
-  enlace: { color: colores.primario, fontSize: 14, fontWeight: '600' },
+  // Relleno vertical para un área táctil de al menos 44 px.
+  enlace: { color: colores.primario, fontSize: 14, fontWeight: '600', paddingVertical: 13 },
 });

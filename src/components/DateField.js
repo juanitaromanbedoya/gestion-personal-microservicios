@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colores } from './theme';
+import CampoMarco from './CampoMarco';
+import { colores, radioControl, tipografia, web } from './theme';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const FECHA_INICIAL = new Date(2000, 0, 1); // donde abre el selector si aún no hay fecha
@@ -32,6 +33,7 @@ function finDeHoy() {
  */
 export default function DateField({ label, value, onChange, error, placeholder = 'Elegir fecha' }) {
   const [abiertoIOS, setAbiertoIOS] = useState(false);
+  const [abiertoAndroid, setAbiertoAndroid] = useState(false); // solo para el estilo de foco
   const fecha = aFecha(value);
 
   const elegir = (seleccionada) => {
@@ -43,11 +45,13 @@ export default function DateField({ label, value, onChange, error, placeholder =
   const abrir = () => {
     if (Platform.OS === 'android') {
       // En Android el selector es un diálogo del sistema.
+      setAbiertoAndroid(true);
       DateTimePickerAndroid.open({
         value: fecha ?? FECHA_INICIAL,
         mode: 'date',
         maximumDate: new Date(),
         onChange: (evento, seleccionada) => {
+          setAbiertoAndroid(false);
           if (evento.type === 'set') elegir(seleccionada);
         },
       });
@@ -62,15 +66,18 @@ export default function DateField({ label, value, onChange, error, placeholder =
   return (
     <View style={styles.contenedor}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <Pressable
-        onPress={abrir}
-        style={({ pressed }) => [styles.campo, error && styles.campoError, pressed && styles.presionado]}
-        accessibilityRole="button"
-        accessibilityLabel={`${label || 'Fecha'}: ${fecha ? texto : 'sin elegir'}`}
-      >
-        <Text style={[styles.valor, !fecha && styles.placeholder]}>{texto}</Text>
-        <Ionicons name="calendar-outline" size={20} color={colores.textoSuave} />
-      </Pressable>
+      {/* Con el selector abierto se marca como enfocado (borde azul y halo, igual que los demás campos). */}
+      <CampoMarco enfocado={abiertoIOS || abiertoAndroid} error={Boolean(error)} style={styles.marco}>
+        <Pressable
+          onPress={abrir}
+          style={({ pressed }) => [styles.campo, pressed && styles.presionado]}
+          accessibilityRole="button"
+          accessibilityLabel={`${label || 'Fecha'}: ${fecha ? texto : 'sin elegir'}`}
+        >
+          <Text style={[styles.valor, !fecha && styles.placeholder]}>{texto}</Text>
+          <Ionicons name="calendar-outline" size={20} color={colores.textoSuave} />
+        </Pressable>
+      </CampoMarco>
 
       {Platform.OS === 'ios' && abiertoIOS ? (
         <View style={styles.selectorIOS}>
@@ -94,30 +101,27 @@ export default function DateField({ label, value, onChange, error, placeholder =
 }
 
 const styles = StyleSheet.create({
-  contenedor: { marginBottom: 14 },
-  label: { fontSize: 14, fontWeight: '600', color: colores.texto, marginBottom: 6 },
+  contenedor: { marginBottom: 16 },
+  label: { ...tipografia.label, marginBottom: 6 },
+  marco: { overflow: 'hidden' },
   campo: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colores.superficie,
-    borderWidth: 1,
-    borderColor: colores.borde,
-    borderRadius: 8,
     paddingHorizontal: 12,
     paddingVertical: 11,
-    minHeight: 44, // área táctil mínima
+    minHeight: 42, // + 2 px de borde = 44 px de área táctil
+    ...web.cursor,
   },
-  campoError: { borderColor: colores.error },
-  presionado: { backgroundColor: '#F0F3F7' },
+  presionado: { backgroundColor: colores.superficieSuave },
   valor: { fontSize: 16, color: colores.texto },
   placeholder: { color: colores.textoSuave },
   selectorIOS: {
     backgroundColor: colores.superficie,
     borderWidth: 1,
     borderColor: colores.borde,
-    borderRadius: 8,
-    marginTop: 6,
+    borderRadius: radioControl,
+    marginTop: 8,
   },
   listo: { alignSelf: 'flex-end', paddingHorizontal: 14, paddingVertical: 8 },
   listoTexto: { color: colores.primario, fontWeight: '700', fontSize: 15 },

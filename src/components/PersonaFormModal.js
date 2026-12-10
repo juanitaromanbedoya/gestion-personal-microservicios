@@ -16,7 +16,7 @@ import FormInput from './FormInput';
 import DateField from './DateField';
 import Message from './Message';
 import AvisoDemora from './AvisoDemora';
-import { colores } from './theme';
+import { colores, esWeb, medidas, tarjeta, tipografia, web } from './theme';
 import {
   MAX_TELEFONO,
   MAX_TEXTO,
@@ -46,7 +46,10 @@ const nuevaClave = () => siguienteClave++;
 
 function Chip({ texto, activo, onPress }) {
   return (
-    <Pressable onPress={onPress} style={[styles.chip, activo && styles.chipActivo]}>
+    <Pressable
+      onPress={onPress}
+      style={({ hovered }) => [styles.chip, hovered && !activo && styles.chipHover, activo && styles.chipActivo]}
+    >
       <Text style={[styles.chipTexto, activo && styles.chipTextoActivo]}>{texto}</Text>
     </Pressable>
   );
@@ -206,7 +209,7 @@ function FormularioPersona({ onCerrar, onCreada }) {
     <SafeAreaView style={styles.fondo} edges={['top', 'bottom']}>
       <View style={styles.barra}>
         <Text style={styles.tituloBarra}>Nueva persona</Text>
-        <Pressable onPress={onCerrar} disabled={guardando} hitSlop={10}>
+        <Pressable onPress={onCerrar} disabled={guardando} hitSlop={10} style={!guardando && web.cursor}>
           <Text style={[styles.cerrar, guardando && styles.inactivo]}>Cancelar</Text>
         </Pressable>
       </View>
@@ -331,14 +334,48 @@ function FormularioPersona({ onCerrar, onCreada }) {
 }
 
 export default function PersonaFormModal({ visible, onCerrar, onCreada }) {
+  const formulario = visible ? <FormularioPersona onCerrar={onCerrar} onCreada={onCreada} /> : null;
+
+  // Web: cuadro centrado sobre un fondo oscuro, con el scroll dentro del cuadro.
+  if (esWeb) {
+    return (
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onCerrar}>
+        <View style={styles.veloWeb}>
+          <View style={styles.cuadroWeb} accessibilityRole="dialog" aria-modal accessibilityLabel="Nueva persona">
+            {formulario}
+          </View>
+        </View>
+      </Modal>
+    );
+  }
+
+  // Celular: pantalla completa, como siempre.
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onCerrar}>
-      {visible ? <FormularioPersona onCerrar={onCerrar} onCreada={onCreada} /> : null}
+      {formulario}
     </Modal>
   );
 }
 
 const styles = StyleSheet.create({
+  // Solo se usan en web
+  veloWeb: {
+    flex: 1,
+    backgroundColor: colores.velo,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  cuadroWeb: {
+    width: '100%',
+    maxWidth: medidas.anchoMaxModal,
+    height: '100%',
+    maxHeight: 860,
+    backgroundColor: colores.fondo,
+    borderRadius: 14,
+    overflow: 'hidden',
+    ...web.sombraModal,
+  },
   fondo: { flex: 1, backgroundColor: colores.fondo },
   flex: { flex: 1 },
   barra: {
@@ -355,16 +392,9 @@ const styles = StyleSheet.create({
   cerrar: { fontSize: 16, color: colores.primario, fontWeight: '600' },
   inactivo: { opacity: 0.4 },
   scroll: { padding: 16, paddingBottom: 40 },
-  seccion: { fontSize: 13, fontWeight: '700', color: colores.textoSuave, textTransform: 'uppercase', marginTop: 18, marginBottom: 10 },
-  bloque: {
-    backgroundColor: colores.superficie,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: '#E4E8EE',
-    padding: 12,
-    marginBottom: 10,
-  },
-  label: { fontSize: 14, fontWeight: '600', color: colores.texto, marginBottom: 6 },
+  seccion: { ...tipografia.seccion, marginTop: 20, marginBottom: 10 },
+  bloque: { ...tarjeta, padding: 14, marginBottom: 12 },
+  label: { ...tipografia.label, marginBottom: 6 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', marginBottom: 6 },
   chip: {
     paddingHorizontal: 12,
@@ -375,13 +405,17 @@ const styles = StyleSheet.create({
     backgroundColor: colores.superficie,
     marginRight: 8,
     marginBottom: 8,
+    minHeight: medidas.tactilMin,
+    justifyContent: 'center',
+    ...web.cursor,
   },
+  chipHover: { borderColor: colores.primario, backgroundColor: colores.primarioSuave },
   chipActivo: { backgroundColor: colores.primario, borderColor: colores.primario },
   chipTexto: { fontSize: 14, color: colores.texto },
   chipTextoActivo: { color: '#fff', fontWeight: '600' },
   error: { color: colores.error, fontSize: 13, marginBottom: 8 },
   nota: { color: colores.textoSuave, fontSize: 14, fontStyle: 'italic' },
-  quitar: { alignSelf: 'flex-end', paddingVertical: 4 },
+  quitar: { alignSelf: 'flex-end', minHeight: medidas.tactilMin, justifyContent: 'center', paddingHorizontal: 4, ...web.cursor },
   quitarTexto: { color: colores.error, fontSize: 13, fontWeight: '600' },
   cargandoRedes: { marginVertical: 12 },
   acciones: { marginTop: 24 },
