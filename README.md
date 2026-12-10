@@ -82,13 +82,15 @@ Los estilos están hechos solo con `StyleSheet`. El token se guarda cifrado en e
 
 ## Ingreso con Google (opcional)
 
-Viene desactivado. Para revisar la app, **el camino principal es el login con correo**. Para activarlo:
+Viene desactivado. Para revisar la app, **el camino principal es el login con correo**. Para activarlo, en el `.env` de la app cambia a `EXPO_PUBLIC_GOOGLE_LOGIN=true` y reinicia con `npx expo start -c` (la APK ya lo trae activado).
 
-1. Inicia la app con `npx expo start` y copia la dirección `exp://…` que muestra la terminal (por ejemplo `exp://192.168.x.x:8081`). El enlace de retorno es esa dirección seguida de `/--/auth`.
-2. En el panel de Render del servicio de autenticación, pon ese enlace en la variable `APP_REDIRECT_URL`.
-3. En el `.env` de la app, cambia a `EXPO_PUBLIC_GOOGLE_LOGIN=true` y reinicia con `npx expo start -c`.
+La app le dice al servidor a dónde volver con el parámetro `redirect`, así que no hay que cambiar nada en Render:
 
-El enlace incluye la IP del computador, así que deja de funcionar si cambia la red. Además, la aplicación de Google está en modo de prueba: solo pueden ingresar los usuarios de prueba registrados.
+- **Expo Go:** `exp://<IP-del-computador>:8081/--/auth`. El celular y el computador deben estar en la misma red local (no sirve con `--tunnel`).
+- **Web:** `http://localhost:8000/auth` (inicia con `npx expo start --port 8000`).
+- **APK:** `gestionpersonal://auth`.
+
+Si el servidor no acepta la dirección, la app muestra un mensaje en lugar de abrir Google. Además, la aplicación de Google está en modo de prueba: solo pueden ingresar los usuarios de prueba registrados.
 
 ## Seguridad
 

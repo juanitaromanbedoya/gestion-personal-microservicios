@@ -2,10 +2,14 @@ import * as WebBrowser from 'expo-web-browser';
 import * as Linking from 'expo-linking';
 import { api, URLS } from './api';
 
-// Enlace de retorno a la app. El servidor debe tener este mismo valor en APP_REDIRECT_URL.
-//  - Expo Go:              exp://<IP-del-PC>:8081/--/auth
-//  - Build de desarrollo:  gestionpersonal://auth   (scheme de app.json)
+// Enlace de retorno a la app en el celular. Se envía al servidor en ?redirect= y es el
+// mismo que se espera al volver, para que coincidan:
+//  - Expo Go:  exp://<IP-del-PC>:8081/--/auth
+//  - APK:      gestionpersonal://auth   (scheme de app.json)
 export const URL_RETORNO = Linking.createURL('auth');
+
+// Si Render tarda en despertar, la verificación previa no debe trabar el ingreso.
+const TIEMPO_VERIFICACION_MS = 70000;
 
 // El servidor devuelve un código de un solo uso de 64 caracteres hexadecimales en ?codigo=
 const FORMATO_CODIGO = /^[a-f0-9]{64}$/;
@@ -15,10 +19,47 @@ const ESPERA_RETORNO_MS = 6000;
 const INTERVALO_URL_INICIAL_MS = 500;
 
 export class GoogleAuthError extends Error {
-  constructor(mensaje, { cancelado = false } = {}) {
+  constructor(mensaje, { cancelado = false, redireccionNoPermitida = false } = {}) {
     super(mensaje);
     this.name = 'GoogleAuthError';
     this.cancelado = cancelado;
+    this.redireccionNoPermitida = redireccionNoPermitida;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Inicio del flujo: GET /api/auth/google?redirect=<enlace de retorno>
+//
+// El servidor solo acepta enlaces de su lista permitida; si no, responde 400 con JSON en
+// lugar de redirigir a Google. Como ese 400 se vería como texto suelto dentro del
+// navegador, primero se hace la misma petición con fetch para detectarlo y mostrar un
+// mensaje claro. Cualquier otra respuesta (o un fallo de red/CORS) deja seguir el flujo.
+// ---------------------------------------------------------------------------
+
+export function urlInicioGoogle(retorno) {
+  return `${URLS.auth}/api/auth/google?redirect=${encodeURIComponent(retorno)}`;
+}
+
+async function verificarRetornoPermitido(retorno) {
+  const control = new AbortController();
+  const limite = setTimeout(() => control.abort(), TIEMPO_VERIFICACION_MS);
+  let respuesta;
+  try {
+    // 'manual': en web no sigue la redirección a Google (evita CORS); en el celular se ignora.
+    respuesta = await fetch(urlInicioGoogle(retorno), { redirect: 'manual', signal: control.signal });
+  } catch {
+    return; // sin respuesta legible: el navegador mostrará lo que pase
+  } finally {
+    clearTimeout(limite);
+  }
+  if (respuesta.status === 400) {
+    throw new GoogleAuthError(
+      `El servidor no permite volver a esta dirección: ${retorno}. ` +
+        (retorno.startsWith('exp://')
+          ? 'En Expo Go, el celular y el computador deben estar en la misma red local (sin --tunnel).'
+          : 'Revisa que la app se abra desde una dirección permitida por el servidor.'),
+      { redireccionNoPermitida: true }
+    );
   }
 }
 
@@ -110,6 +151,8 @@ function esperarCodigo(codigoPromesa, ms) {
  * a que el servidor redirija a URL_RETORNO?codigo=... Devuelve el código.
  */
 export async function obtenerCodigoGoogle() {
+  await verificarRetornoPermitido(URL_RETORNO);
+
   // La URL inicial previa al ingreso no debe confundirse con un código nuevo.
   await tomarCodigoDeUrlInicial();
 
@@ -119,7 +162,7 @@ export async function obtenerCodigoGoogle() {
   });
 
   try {
-    const resultado = await WebBrowser.openAuthSessionAsync(`${URLS.auth}/api/auth/google`, URL_RETORNO);
+    const resultado = await WebBrowser.openAuthSessionAsync(urlInicioGoogle(URL_RETORNO), URL_RETORNO);
 
     let codigo = null;
     if (resultado.type === 'success') {
@@ -146,12 +189,14 @@ export async function obtenerCodigoGoogle() {
 
 // ---------------------------------------------------------------------------
 // Solo web: el navegador va a Google en la MISMA pestaña (sin ventanas emergentes) y el
-// backend vuelve a APP_REDIRECT_URL?codigo=... (por ejemplo http://localhost:8000/auth),
+// backend vuelve a <origen>/auth?codigo=... (por ejemplo http://localhost:8000/auth),
 // donde la ruta app/auth.js canjea el código.
 // ---------------------------------------------------------------------------
 
-export function abrirGoogleEnEstaPestana() {
-  window.location.assign(`${URLS.auth}/api/auth/google`);
+export async function abrirGoogleEnEstaPestana() {
+  const retorno = `${window.location.origin}/auth`;
+  await verificarRetornoPermitido(retorno);
+  window.location.assign(urlInicioGoogle(retorno));
 }
 
 export function esCodigoValido(codigo) {

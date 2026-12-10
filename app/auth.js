@@ -10,7 +10,7 @@ import { useAuth } from '../src/context/AuthContext';
 import { esCodigoValido } from '../src/services/googleAuth';
 
 // Ruta /auth: regreso del ingreso con Google en la versión WEB.
-// El backend redirige a APP_REDIRECT_URL?codigo=<código de un solo uso> (por ejemplo
+// El backend redirige a <origen>/auth?codigo=<código de un solo uso> (por ejemplo
 // http://localhost:8000/auth?codigo=...). Esta pantalla canjea el código por el token,
 // guarda la sesión y entra a las pestañas.
 //

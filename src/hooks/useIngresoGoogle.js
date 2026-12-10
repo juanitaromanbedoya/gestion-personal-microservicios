@@ -32,8 +32,13 @@ export default function useIngresoGoogle() {
     setConGoogle(true);
     if (esWeb) {
       // La página se va a Google; al volver, app/auth.js termina el ingreso.
-      abrirGoogleEnEstaPestana();
-      return null;
+      try {
+        await abrirGoogleEnEstaPestana();
+        return null;
+      } catch (e) {
+        setConGoogle(false);
+        return mensajeDeError(e);
+      }
     }
     try {
       await iniciarSesionConGoogle();
